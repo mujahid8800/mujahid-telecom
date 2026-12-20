@@ -288,6 +288,7 @@ on conflict (name) do nothing;
 
 -- Admin manually fulfills offer orders and sets a customer-visible status/note.
 alter table public.pack_orders add column if not exists admin_note text;
+alter table public.pack_orders add column if not exists admin_note text;
 alter table public.pack_orders add column if not exists updated_at timestamptz not null default now();
 
 create or replace function public.admin_update_pack_order(
