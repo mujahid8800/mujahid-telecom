@@ -284,3 +284,32 @@ on conflict (name) do nothing;
 
 -- IMPORTANT: after your first signup, promote your own profile to admin from SQL Editor:
 -- update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_LOGIN_EMAIL');
+
+
+-- Admin manually fulfills offer orders and sets a customer-visible status/note.
+alter table public.pack_orders add column if not exists admin_note text;
+alter table public.pack_orders add column if not exists updated_at timestamptz not null default now();
+
+create or replace function public.admin_update_pack_order(
+  p_order_id uuid,
+  p_status text,
+  p_note text default null
+)
+returns void language plpgsql security definer
+set search_path = public
+as $$
+begin
+  if not public.is_mujahid_admin() then raise exception 'Admin permission required'; end if;
+  if p_status not in ('processing','successful','failed') then
+    raise exception 'Invalid order status';
+  end if;
+  update public.pack_orders
+  set status = p_status,
+      admin_note = nullif(trim(p_note),''),
+      updated_at = now()
+  where id = p_order_id;
+  if not found then raise exception 'Order not found'; end if;
+end;
+$$;
+revoke all on function public.admin_update_pack_order(uuid,text,text) from public;
+grant execute on function public.admin_update_pack_order(uuid,text,text) to authenticated;
