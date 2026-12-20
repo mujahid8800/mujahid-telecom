@@ -1,0 +1,9 @@
+{
+  "appId": "bd.blackcybersecurity.mujahidtelecom",
+  "appName": "Mujahid Telecom",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
