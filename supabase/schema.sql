@@ -43,12 +43,33 @@ create table if not exists public.topup_requests (
   amount numeric(12,2) not null check (amount > 0),
   payment_method_id uuid references public.payment_methods(id),
   sender_phone text not null,
+  screenshot_path text,
   trx_id text not null unique,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   admin_note text,
   reviewed_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
   reviewed_at timestamptz
+);
+
+create table if not exists public.kyc_submissions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  legal_name text not null,
+  date_of_birth date not null,
+  id_front_path text not null,
+  id_back_path text not null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  admin_note text,
+  reviewed_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz
+);
+
+create table if not exists public.app_settings (
+  setting_key text primary key,
+  setting_value text not null,
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.offers (
@@ -108,6 +129,8 @@ alter table public.wallets enable row level security;
 alter table public.wallet_transactions enable row level security;
 alter table public.topup_requests enable row level security;
 alter table public.payment_methods enable row level security;
+alter table public.kyc_submissions enable row level security;
+alter table public.app_settings enable row level security;
 alter table public.offers enable row level security;
 alter table public.pack_orders enable row level security;
 
@@ -134,6 +157,20 @@ using (user_id = auth.uid() or public.is_mujahid_admin());
 drop policy if exists "customer submit topup" on public.topup_requests;
 create policy "customer submit topup" on public.topup_requests for insert to authenticated
 with check (user_id = auth.uid() and status = 'pending' and reviewed_by is null and reviewed_at is null);
+
+drop policy if exists "kyc read own or admin" on public.kyc_submissions;
+create policy "kyc read own or admin" on public.kyc_submissions for select to authenticated
+using (user_id = auth.uid() or public.is_mujahid_admin());
+drop policy if exists "customer submit own kyc" on public.kyc_submissions;
+create policy "customer submit own kyc" on public.kyc_submissions for insert to authenticated
+with check (user_id = auth.uid() and status = 'pending' and reviewed_by is null);
+drop policy if exists "admin review kyc" on public.kyc_submissions;
+create policy "admin review kyc" on public.kyc_submissions for update to authenticated
+using (public.is_mujahid_admin()) with check (public.is_mujahid_admin());
+drop policy if exists "app settings public read" on public.app_settings;
+create policy "app settings public read" on public.app_settings for select to anon, authenticated using (true);
+drop policy if exists "admin manage app settings" on public.app_settings;
+create policy "admin manage app settings" on public.app_settings for all to authenticated using (public.is_mujahid_admin()) with check (public.is_mujahid_admin());
 
 drop policy if exists "payment methods read enabled or admin" on public.payment_methods;
 create policy "payment methods read enabled or admin" on public.payment_methods for select to authenticated
@@ -205,10 +242,35 @@ grant execute on function public.admin_review_topup(uuid, boolean, text) to auth
 revoke all on function public.buy_mujahid_offer(uuid, text) from public;
 grant execute on function public.buy_mujahid_offer(uuid, text) to authenticated;
 
-grant select on public.profiles, public.wallets, public.wallet_transactions, public.topup_requests, public.payment_methods, public.offers, public.pack_orders to authenticated;
+grant select on public.profiles, public.wallets, public.wallet_transactions, public.topup_requests, public.payment_methods, public.kyc_submissions, public.app_settings, public.offers, public.pack_orders to authenticated;
+grant insert on public.kyc_submissions to authenticated;
+grant update on public.kyc_submissions to authenticated;
+grant select on public.app_settings to anon;
 grant insert on public.topup_requests to authenticated;
 grant update (full_name, phone) on public.profiles to authenticated;
 grant insert, update, delete on public.offers, public.payment_methods to authenticated;
+
+-- Private bucket for payment proofs and identity documents.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('private-verification', 'private-verification', false, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "users upload own verification files" on storage.objects;
+create policy "users upload own verification files" on storage.objects for insert to authenticated
+with check (bucket_id = 'private-verification' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "users view own verification files" on storage.objects;
+create policy "users view own verification files" on storage.objects for select to authenticated
+using (bucket_id = 'private-verification' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_mujahid_admin()));
+
+drop policy if exists "admins manage verification files" on storage.objects;
+create policy "admins manage verification files" on storage.objects for delete to authenticated
+using (bucket_id = 'private-verification' and public.is_mujahid_admin());
+
+insert into public.app_settings(setting_key, setting_value) values
+('support_phone', '01960405749'),
+('developer_name', 'Black Cyber Security Bangladesh Team')
+on conflict (setting_key) do update set setting_value = excluded.setting_value, updated_at = now();
 
 -- Seed editable payment methods. Replace the sample account numbers from the admin panel before accepting payments.
 insert into public.payment_methods(name, account_number, account_type, instructions) values
