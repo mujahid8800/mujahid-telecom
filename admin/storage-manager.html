@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087d3b">
+<title>Mujahid Telecom · Private Storage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:#17251d;font-family:system-ui,"Noto Sans Bengali",sans-serif}.app{max-width:620px;margin:auto;min-height:100vh;background:#fff;padding:18px 14px 40px}.head{background:linear-gradient(135deg,#075d30,#12a94d);color:#fff;padding:20px;border-radius:18px}.head h1{font-size:21px;margin:0 0 5px}.muted{color:#718078;font-size:12px}.head p{font-size:12px;margin:0}.card{background:#fff;border:1px solid #e0e9e2;border-radius:15px;padding:14px;margin-top:13px}.field{width:100%;padding:12px;border:1px solid #d8e2da;border-radius:10px;font:inherit;margin:6px 0}.btn{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;background:#087d3b;color:#fff;cursor:pointer}.btn.secondary{background:#e9f4ec;color:#087d3b}.btn.danger{background:#b42318}.btn:disabled{opacity:.5}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.meter{height:9px;background:#e5ece7;border-radius:20px;overflow:hidden;margin:9px 0}.bar{height:100%;width:0;background:#16a34a}.file{border:1px solid #e5ece7;border-radius:12px;padding:11px;margin-top:9px;display:flex;gap:9px;align-items:center}.file input{width:18px;height:18px}.filemain{min-width:0;flex:1}.filename{font-size:13px;font-weight:700;overflow-wrap:anywhere}.small{font-size:11px;color:#718078}.hidden{display:none!important}.warn{background:#fff7e6;border:1px solid #f3d59a;padding:11px;border-radius:11px;font-size:12px;color:#704d00}.status{font-size:12px;margin-top:10px;white-space:pre-wrap}.actions{display:flex;gap:7px;flex-wrap:wrap}.pill{font-size:10px;background:#eaf5ed;color:#087d3b;padding:4px 8px;border-radius:20px}
+</style>
+</head>
+<body><main class="app">
+<header class="head"><h1>🔐 Private Storage Manager</h1><p>Mujahid Telecom · শুধু অ্যাডমিনের জন্য</p></header>
+<section id="login" class="card"><h3>অ্যাডমিন লগইন</h3><p class="muted">Supabase-এ নিবন্ধিত অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করো।</p><input id="email" class="field" type="email" autocomplete="username" placeholder="অ্যাডমিন ইমেইল"><input id="password" class="field" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"><button id="loginBtn" class="btn">লগইন</button><div id="loginStatus" class="status"></div></section>
+<section id="panel" class="hidden">
+<div class="card"><div class="row"><div><b>স্টোরেজ ফাইল</b><div class="muted">Private verification bucket</div></div><button id="refreshBtn" class="btn secondary">রিফ্রেশ</button></div><div class="row" style="margin-top:14px"><b id="fileCount">০টি ফাইল</b><span id="sizeTotal" class="pill">মোট সাইজ গণনা হচ্ছে</span></div><div class="meter"><div id="bar" class="bar"></div></div><div class="muted">এখানে তালিকাভুক্ত ফাইলগুলোর মোট সাইজ দেখানো হবে। এটি পুরো Supabase প্রকল্পের বিলিং কোটা নয়।</div></div>
+<div class="card"><div class="warn">⚠️ NID ও পেমেন্টের ছবি সংবেদনশীল। ডাউনলোড করা ফাইল ফোনের নিরাপদ স্থানে রাখবে। ডাউনলোড যাচাই না করে কোনো ফাইল ডিলিট করবে না।</div><div class="row" style="margin-top:12px"><b>ফাইল নির্বাচন</b><div class="actions"><button id="selectAll" class="btn secondary">সব নির্বাচন</button><button id="downloadSelected" class="btn">নির্বাচিত ডাউনলোড</button></div></div><div id="files"></div><div class="actions" style="margin-top:14px"><button id="deleteSelected" class="btn danger" disabled>নির্বাচিত ডিলিট</button><button id="logoutBtn" class="btn secondary">লগআউট</button></div><div id="panelStatus" class="status"></div></div>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://nzclzehxbejjqiwivmee.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e';
+const BUCKET='private-verification';
+const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let entries=[];
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+function say(id,msg){$(id).textContent=msg}
+function showPanel(on){$('login').classList.toggle('hidden',on);$('panel').classList.toggle('hidden',!on)}
+async function checkAdmin(){
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user){showPanel(false);return false}
+ const {data,error:pe}=await supabase.from('profiles').select('role').eq('id',user.id).single();
+ if(pe||data?.role!=='admin'){await supabase.auth.signOut();showPanel(false);say('loginStatus','এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।');return false}
+ showPanel(true);await loadFiles();return true;
+}
+async function login(){say('loginStatus','লগইন হচ্ছে…');const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){say('loginStatus','লগইন হয়নি: '+error.message);return}await checkAdmin()}
+async function loadFiles(){
+ say('panelStatus','ফাইল লোড হচ্ছে…');entries=[];
+ const {data:folders,error}=await supabase.storage.from(BUCKET).list('',{limit:1000});
+ if(error){say('panelStatus','ফাইল তালিকা পাওয়া যায়নি: '+error.message+'। SQL policy ও bucket তৈরি হয়েছে কি না দেখো।');render();return}
+ for(const folder of folders||[]){
+  if(!folder.id && folder.name){
+   const {data:items,error:ie}=await supabase.storage.from(BUCKET).list(folder.name,{limit:1000});
+   if(ie){say('panelStatus','একটি ফোল্ডার পড়া যায়নি: '+ie.message);continue}
+   for(const f of items||[]) if(f.id) entries.push({path:folder.name+'/'+f.name,name:f.name,size:Number(f.metadata?.size||0),created:f.created_at||''});
+  } else if(folder.id) entries.push({path:folder.name,name:folder.name,size:Number(folder.metadata?.size||0),created:folder.created_at||''});
+ }
+ render();say('panelStatus',entries.length?'ফাইল তালিকা প্রস্তুত।':'কোনো ফাইল পাওয়া যায়নি।');
+}
+function render(){
+ $('fileCount').textContent=entries.length+'টি ফাইল';
+ const total=entries.reduce((a,b)=>a+b.size,0);$('sizeTotal').textContent=fmt(total);
+ $('bar').style.width=total?Math.min(100,total/(100*1024*1024)*100)+'%':'0%';
+ $('files').innerHTML='';
+ for(const f of entries){
+  const el=document.createElement('div');el.className='file';
+  const cb=document.createElement('input');cb.type='checkbox';cb.dataset.path=f.path;cb.addEventListener('change',updateButtons);
+  const main=document.createElement('div');main.className='filemain';
+  const nm=document.createElement('div');nm.className='filename';nm.textContent=f.name;
+  const sm=document.createElement('div');sm.className='small';sm.textContent=f.path+' · '+fmt(f.size);
+  main.append(nm,sm);
+  const dl=document.createElement('button');dl.className='btn secondary';dl.textContent='ডাউনলোড';dl.addEventListener('click',()=>downloadOne(f));
+  el.append(cb,main,dl);$('files').append(el);
+ }
+ updateButtons();
+}
+function selected(){return [...$('files').querySelectorAll('input:checked')].map(x=>entries.find(e=>e.path===x.dataset.path)).filter(Boolean)}
+function updateButtons(){$('deleteSelected').disabled=!selected().length;$('downloadSelected').disabled=!selected().length}
+async function downloadOne(f){
+ say('panelStatus','ডাউনলোড হচ্ছে: '+f.name);
+ const {data,error}=await supabase.storage.from(BUCKET).download(f.path);
+ if(error){say('panelStatus','ডাউনলোড ব্যর্থ: '+error.message);return false}
+ const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ say('panelStatus','ডাউনলোড শুরু হয়েছে: '+f.name+'। ফোনে ফাইলটি খুলে যাচাই করো।');return true;
+}
+$('loginBtn').addEventListener('click',login);
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('refreshBtn').addEventListener('click',loadFiles);
+$('selectAll').addEventListener('click',()=>{$('files').querySelectorAll('input').forEach(x=>x.checked=true);updateButtons()});
+$('downloadSelected').addEventListener('click',async()=>{const list=selected();for(const f of list)await downloadOne(f);say('panelStatus','ডাউনলোড শুরু হয়েছে। ফোনে প্রতিটি ফাইল খুলে যাচাই করো; তারপর প্রয়োজন হলে ডিলিট করো।')});
+$('deleteSelected').addEventListener('click',async()=>{
+ const list=selected();if(!list.length)return;
+ if(!confirm(list.length+'টি ফাইল স্থায়ীভাবে ডিলিট করবে? ফোনে ডাউনলোড ও যাচাই করা হয়েছে নিশ্চিত হও।'))return;
+ say('panelStatus','ডিলিট হচ্ছে…');const {error}=await supabase.storage.from(BUCKET).remove(list.map(f=>f.path));
+ if(error){say('panelStatus','ডিলিট ব্যর্থ: '+error.message);return}
+ say('panelStatus',list.length+'টি ফাইল ডিলিট হয়েছে।');await loadFiles();
+});
+$('logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();showPanel(false)});
+supabase.auth.getSession().then(({data})=>{if(data.session)checkAdmin()});
+</script></body></html>
