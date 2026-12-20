@@ -1,4 +1,4 @@
--- Mujahid Telecom: secure prepaid wallet and manual bKash top-up workflow
+-- Mujahid Telecom: secure prepaid wallet and configurable manual payment workflow
 -- Run this whole file in Supabase SQL Editor after creating the project.
 
 create extension if not exists pgcrypto;
@@ -27,10 +27,21 @@ create table if not exists public.wallet_transactions (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.payment_methods (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  account_number text not null,
+  account_type text not null default 'Personal',
+  instructions text,
+  enabled boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.topup_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id),
   amount numeric(12,2) not null check (amount > 0),
+  payment_method_id uuid references public.payment_methods(id),
   sender_phone text not null,
   trx_id text not null unique,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
@@ -96,6 +107,7 @@ alter table public.profiles enable row level security;
 alter table public.wallets enable row level security;
 alter table public.wallet_transactions enable row level security;
 alter table public.topup_requests enable row level security;
+alter table public.payment_methods enable row level security;
 alter table public.offers enable row level security;
 alter table public.pack_orders enable row level security;
 
@@ -122,6 +134,14 @@ using (user_id = auth.uid() or public.is_mujahid_admin());
 drop policy if exists "customer submit topup" on public.topup_requests;
 create policy "customer submit topup" on public.topup_requests for insert to authenticated
 with check (user_id = auth.uid() and status = 'pending' and reviewed_by is null and reviewed_at is null);
+
+drop policy if exists "payment methods read enabled or admin" on public.payment_methods;
+create policy "payment methods read enabled or admin" on public.payment_methods for select to authenticated
+using (enabled = true or public.is_mujahid_admin());
+
+drop policy if exists "admin manage payment methods" on public.payment_methods;
+create policy "admin manage payment methods" on public.payment_methods for all to authenticated
+using (public.is_mujahid_admin()) with check (public.is_mujahid_admin());
 
 drop policy if exists "offers read active or admin" on public.offers;
 create policy "offers read active or admin" on public.offers for select to authenticated
@@ -152,7 +172,7 @@ begin
   if p_approve then
     update public.wallets set balance = balance + r.amount, updated_at = now() where user_id = r.user_id;
     insert into public.wallet_transactions(user_id, kind, amount, reference, note)
-    values (r.user_id, 'topup', r.amount, 'topup:' || r.id::text, 'Admin approved bKash top-up');
+    values (r.user_id, 'topup', r.amount, 'topup:' || r.id::text, 'Admin approved wallet top-up');
   end if;
 end;
 $$;
@@ -185,10 +205,17 @@ grant execute on function public.admin_review_topup(uuid, boolean, text) to auth
 revoke all on function public.buy_mujahid_offer(uuid, text) from public;
 grant execute on function public.buy_mujahid_offer(uuid, text) to authenticated;
 
-grant select on public.profiles, public.wallets, public.wallet_transactions, public.topup_requests, public.offers, public.pack_orders to authenticated;
+grant select on public.profiles, public.wallets, public.wallet_transactions, public.topup_requests, public.payment_methods, public.offers, public.pack_orders to authenticated;
 grant insert on public.topup_requests to authenticated;
 grant update (full_name, phone) on public.profiles to authenticated;
-grant insert, update, delete on public.offers to authenticated;
+grant insert, update, delete on public.offers, public.payment_methods to authenticated;
+
+-- Seed editable payment methods. Replace the sample account numbers from the admin panel before accepting payments.
+insert into public.payment_methods(name, account_number, account_type, instructions) values
+('bKash', 'ADMIN_SET_NUMBER', 'Personal', 'Send money, then submit the transaction ID.'),
+('Nagad', 'ADMIN_SET_NUMBER', 'Personal', 'Send money, then submit the transaction ID.'),
+('Rocket', 'ADMIN_SET_NUMBER', 'Personal', 'Send money, then submit the transaction ID.')
+on conflict (name) do nothing;
 
 -- IMPORTANT: after your first signup, promote your own profile to admin from SQL Editor:
 -- update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_LOGIN_EMAIL');
