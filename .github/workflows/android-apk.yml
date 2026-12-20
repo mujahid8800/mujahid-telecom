@@ -39,20 +39,39 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
+          mkdir -p android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
           cat > /tmp/mujahid-icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#13bd36"/><stop offset="1" stop-color="#004b25"/></linearGradient></defs>
-            <rect width="512" height="512" rx="104" fill="#fff"/>
-            <rect x="12" y="12" width="488" height="488" rx="92" fill="none" stroke="url(#g)" stroke-width="18"/>
-            <path d="M70 285V105h48l138 142 138-142h48v180h-65V202L256 316 135 202v83z" fill="url(#g)"/>
-            <path d="M70 292 Q255 370 442 292" fill="none" stroke="#19c83b" stroke-width="18" stroke-linecap="round"/>
-            <g fill="#07552d" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle">
-              <text x="256" y="390" font-size="58">Mujahid</text>
-            </g>
-            <text x="256" y="447" font-family="Arial,sans-serif" font-weight="bold" font-size="54" fill="#e01818" text-anchor="middle">Telecom</text>
-            <circle cx="430" cy="83" r="22" fill="#f8d34a"/>
+            <defs>
+              <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20d65a"/><stop offset="1" stop-color="#00652d"/></linearGradient>
+              <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#e8fff0"/></linearGradient>
+              <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+            </defs>
+            <circle cx="256" cy="256" r="245" fill="#d5eadb" opacity=".65" filter="url(#shadow)"/>
+            <circle cx="256" cy="256" r="242" fill="url(#shine)"/>
+            <circle cx="256" cy="256" r="226" fill="none" stroke="#078b3b" stroke-width="17"/>
+            <circle cx="256" cy="256" r="207" fill="#fff"/>
+            <path d="M116 303V166h39l101 103 101-103h39v137h-57v-61l-83 82-83-82v61z" fill="url(#green)"/>
+            <path d="M319 113c32 2 59 28 62 61M332 89c46 3 84 40 88 86M344 67c61 4 111 53 116 114" fill="none" stroke="#078b3b" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="307" cy="160" r="8" fill="#078b3b"/>
+            <path d="M139 326Q256 368 373 326" fill="none" stroke="#18b94c" stroke-width="12" stroke-linecap="round"/>
+            <text x="256" y="404" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="53" font-weight="bold" fill="#073d22">Mujahid</text>
+            <text x="256" y="456" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="43" font-weight="bold" fill="#073d22">Telecom</text>
           </svg>
           SVG
+          convert -background none /tmp/mujahid-icon.svg -resize 432x432 android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+          cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v108h-108z"/>
+          </vector>
+          XML
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@drawable/ic_launcher_background"/>
+            <foreground android:drawable="@drawable-nodpi/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             mkdir -p "android/app/src/main/res/mipmap-$1"
