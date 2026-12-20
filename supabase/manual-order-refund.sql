@@ -4,6 +4,9 @@ ALTER TABLE public.pack_orders
   ADD COLUMN IF NOT EXISTS admin_note text;
 
 ALTER TABLE public.pack_orders
+  ADD COLUMN IF NOT EXISTS admin_note text;
+
+ALTER TABLE public.pack_orders
   ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
 
 CREATE OR REPLACE FUNCTION public.admin_update_pack_order(
