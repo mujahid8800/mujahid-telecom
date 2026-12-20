@@ -2,9 +2,9 @@
   "name": "mujahid-telecom",
   "version": "1.0.0",
   "private": true,
-  "description": "Mujahid Telecom Android app wrapper",
+  "description": "Mujahid Telecom Android app and web app",
   "scripts": {
-    "build": "node -e \"console.log('Static app: copied by the Android build workflow')\""
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});fs.copyFileSync('index.html','public/index.html');if(fs.existsSync('admin'))fs.cpSync('admin','public/admin',{recursive:true});console.log('Vercel static output created in public/')\""
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3"
