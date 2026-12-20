@@ -39,7 +39,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          mkdir -p android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
           cat > /tmp/mujahid-icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
             <defs>
@@ -59,7 +59,7 @@ jobs:
             <text x="256" y="456" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="43" font-weight="bold" fill="#073d22">Telecom</text>
           </svg>
           SVG
-          convert -background none /tmp/mujahid-icon.svg -resize 432x432 android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
+          convert -background none /tmp/mujahid-icon.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
           convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable-nodpi/splash.png
           cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
@@ -73,6 +73,21 @@ jobs:
           </adaptive-icon>
           XML
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          # Explicitly point the Android application at our branded launcher assets.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s, n1 = re.subn(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', s, count=1)
+          if n1 == 0:
+              s = s.replace("<application", '<application android:icon="@mipmap/ic_launcher"', 1)
+          s, n2 = re.subn(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+          if n2 == 0:
+              s = s.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', 1)
+          p.write_text(s)
+          print("Launcher icon explicitly configured in AndroidManifest.xml")
+          PY
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
             mkdir -p "android/app/src/main/res/mipmap-$1"
