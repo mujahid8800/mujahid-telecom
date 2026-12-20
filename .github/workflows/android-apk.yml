@@ -35,6 +35,24 @@ jobs:
           cp admin/*.html www/admin/
       - name: Add Android platform
         run: npx cap add android
+      - name: Apply Mujahid Telecom launcher icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          cat > /tmp/mujahid-icon.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b9b48"/><stop offset="1" stop-color="#07552d"/></linearGradient></defs>
+            <rect width="512" height="512" rx="112" fill="url(#g)"/>
+            <path d="M92 354V150h58l106 124 106-124h58v204h-66V248L256 348 158 248v106z" fill="#fff"/>
+            <circle cx="405" cy="105" r="34" fill="#f8d34a"/>
+          </svg>
+          SVG
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            mkdir -p "android/app/src/main/res/mipmap-$1"
+            convert -background none /tmp/mujahid-icon.svg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$1/ic_launcher.png" "android/app/src/main/res/mipmap-$1/ic_launcher_round.png"
+          done
       - name: Sync Android app
         run: npx cap sync android
       - name: Build debug APK
