@@ -7,7 +7,8 @@
     "build": "node -e \"const fs=require('fs');fs.mkdirSync('public',{recursive:true});fs.copyFileSync('index.html','public/index.html');if(fs.existsSync('admin'))fs.cpSync('admin','public/admin',{recursive:true});console.log('Vercel static output created in public/')\""
   },
   "dependencies": {
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/splash-screen": "^7.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
