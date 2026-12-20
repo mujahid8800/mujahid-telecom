@@ -12,7 +12,7 @@
 <div class="card"><a href="/admin/storage-manager.html">🔐 Private Storage Manager</a><div id="dataStatus" class="status"></div></div></section></main>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const sb=createClient('https://nzclzehxbejjqiwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let currentUser=null;
+const sb=createClient('https://nzclzehxbejjqjwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let currentUser=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(t){$('dataStatus').textContent=t}
 async function adminCheck(user){const{data,error}=await sb.from('profiles').select('role,full_name').eq('id',user.id).single();if(error||data?.role!=='admin')throw Error('এই অ্যাকাউন্টে Admin অনুমতি নেই।');currentUser=user;$('who').textContent=data.full_name||user.email;$('login').classList.add('hidden');$('panel').classList.remove('hidden');await refreshAll()}
