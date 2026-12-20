@@ -36,7 +36,7 @@ function updateMujahidClock(){const n=new Date();document.getElementById('digita
 </script>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const sb=createClient('https://nzclzehxbejjqiwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let session=null,offers=[];
+const sb=createClient('https://nzclzehxbejjqjwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let session=null,offers=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'৳ '+Number(n||0).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
 function authView(on){$('authPanel').classList.toggle('hidden',!on);$('userPanel').classList.toggle('hidden',on);document.querySelector('.app').classList.toggle('locked',on)}
