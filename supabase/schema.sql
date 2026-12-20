@@ -72,6 +72,8 @@ create table if not exists public.app_settings (
   updated_at timestamptz not null default now()
 );
 
+alter table public.topup_requests add column if not exists screenshot_path text;
+
 create table if not exists public.offers (
   id uuid primary key default gen_random_uuid(),
   operator text not null,
