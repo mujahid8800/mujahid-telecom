@@ -41,10 +41,16 @@ jobs:
           sudo apt-get install -y imagemagick
           cat > /tmp/mujahid-icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b9b48"/><stop offset="1" stop-color="#07552d"/></linearGradient></defs>
-            <rect width="512" height="512" rx="112" fill="url(#g)"/>
-            <path d="M92 354V150h58l106 124 106-124h58v204h-66V248L256 348 158 248v106z" fill="#fff"/>
-            <circle cx="405" cy="105" r="34" fill="#f8d34a"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#13bd36"/><stop offset="1" stop-color="#004b25"/></linearGradient></defs>
+            <rect width="512" height="512" rx="104" fill="#fff"/>
+            <rect x="12" y="12" width="488" height="488" rx="92" fill="none" stroke="url(#g)" stroke-width="18"/>
+            <path d="M70 285V105h48l138 142 138-142h48v180h-65V202L256 316 135 202v83z" fill="url(#g)"/>
+            <path d="M70 292 Q255 370 442 292" fill="none" stroke="#19c83b" stroke-width="18" stroke-linecap="round"/>
+            <g fill="#07552d" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle">
+              <text x="256" y="390" font-size="58">Mujahid</text>
+            </g>
+            <text x="256" y="447" font-family="Arial,sans-serif" font-weight="bold" font-size="54" fill="#e01818" text-anchor="middle">Telecom</text>
+            <circle cx="430" cy="83" r="22" fill="#f8d34a"/>
           </svg>
           SVG
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
