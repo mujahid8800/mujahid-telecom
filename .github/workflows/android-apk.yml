@@ -35,6 +35,8 @@ jobs:
           cp admin/*.html www/admin/
       - name: Add Android platform
         run: npx cap add android
+      - name: Sync Android app
+        run: npx cap sync android
       - name: Apply Mujahid Telecom launcher icon
         run: |
           sudo apt-get update
@@ -61,6 +63,7 @@ jobs:
           SVG
           convert -background none /tmp/mujahid-icon.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
           convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable-nodpi/splash.png
+          convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable/splash.png
           cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
             <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v108h-108z"/>
@@ -94,8 +97,6 @@ jobs:
             convert -background none /tmp/mujahid-icon.svg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher.png"
             cp "android/app/src/main/res/mipmap-$1/ic_launcher.png" "android/app/src/main/res/mipmap-$1/ic_launcher_round.png"
           done
-      - name: Sync Android app
-        run: npx cap sync android
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
