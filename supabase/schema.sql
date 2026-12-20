@@ -142,7 +142,7 @@ using (id = auth.uid() or public.is_mujahid_admin());
 
 drop policy if exists "profile update own basic details" on public.profiles;
 create policy "profile update own basic details" on public.profiles for update to authenticated
-using (id = auth.uid()) with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
+using (id = auth.uid()) with check (id = auth.uid());
 
 drop policy if exists "wallet read own or admin" on public.wallets;
 create policy "wallet read own or admin" on public.wallets for select to authenticated
@@ -170,7 +170,8 @@ drop policy if exists "admin review kyc" on public.kyc_submissions;
 create policy "admin review kyc" on public.kyc_submissions for update to authenticated
 using (public.is_mujahid_admin()) with check (public.is_mujahid_admin());
 drop policy if exists "app settings public read" on public.app_settings;
-create policy "app settings public read" on public.app_settings for select to anon, authenticated using (true);
+create policy "app settings public read" on public.app_settings for select to anon, authenticated
+using (setting_key in ('support_phone','developer_name'));
 drop policy if exists "admin manage app settings" on public.app_settings;
 create policy "admin manage app settings" on public.app_settings for all to authenticated using (public.is_mujahid_admin()) with check (public.is_mujahid_admin());
 
