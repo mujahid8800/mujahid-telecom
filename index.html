@@ -55,7 +55,7 @@ function updateMujahidClock(){const n=new Date();document.getElementById('digita
 </script>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import{App}from'https://cdn.jsdelivr.net/npm/@capacitor/app@7.0.2/+esm';
+let App={addListener:async()=>({remove(){}}),exitApp:()=>{}};try{const appModule=await import('https://cdn.jsdelivr.net/npm/@capacitor/app@7.0.2/+esm');if(appModule?.App)App=appModule.App}catch(appImportError){console.warn('Capacitor App plugin unavailable; using browser back navigation',appImportError)}
 const sb=createClient('https://nzclzehxbejjqjwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let session=null,offers=[],selectedOperator=null,authMode='login';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'৳ '+Number(n||0).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
