@@ -89,15 +89,29 @@ $('showTransactions').onclick=async()=>{if(!session){alert('আগে লগই�
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();session=null;await loadAccount()};$('refreshBtn').onclick=loadAccount;$('myOrdersBtn').onclick=async()=>{openInnerPage('ordersPanel');await loadOrders()};$('closeOrdersBtn').onclick=closeInnerPages;
 let activePage='home';
 function openInnerPage(id){['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(pid=>$(pid).classList.add('hidden'));$(id).classList.remove('hidden');activePage=id;history.pushState({mujahidPage:id},'','#'+id);if(id!=='topupPanel')$(id).scrollIntoView({behavior:'smooth',block:'start'})}
-function closeInnerPages(){if(activePage!=='home'){history.back();return}['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(id=>$(id).classList.add('hidden'));window.scrollTo({top:0,behavior:'smooth'})}
+function hidePanels(){['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(id=>$(id).classList.add('hidden'))}
+function navigateBack(){if(selectedOperator){selectedOperator=null;renderOffers(offers);activePage='home';history.replaceState({mujahidPage:'home'},'','#home');window.scrollTo({top:0,behavior:'smooth'});return}if(activePage!=='home'){hidePanels();activePage='home';history.replaceState({mujahidPage:'home'},'','#home');window.scrollTo({top:0,behavior:'smooth'});return}if(confirm('আপনি কি Mujahid Telecom অ্যাপটি বন্ধ করতে চান?')){try{App.exitApp()}catch(e){}}}
+function closeInnerPages(){navigateBack()}
 function selectOperator(name){selectedOperator=name;renderOffers(offers);$('offerList').scrollIntoView({behavior:'smooth',block:'start'});history.pushState({mujahidPage:'operator',operator:name},'','#operator-'+name.toLowerCase())}
 document.querySelectorAll('.operator[data-operator]').forEach(btn=>btn.addEventListener('click',()=>selectOperator(btn.dataset.operator)));
 $('allOffersBtn').onclick=()=>{selectedOperator=null;renderOffers(offers);history.pushState({mujahidPage:'offers'},'','#offers');$('offerHeading').scrollIntoView({behavior:'smooth',block:'start'})};
 history.replaceState({mujahidPage:'home'},'','#home');
-window.addEventListener('popstate',e=>{const id=e.state?.mujahidPage||'home';['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(pid=>$(pid).classList.add('hidden'));if(id==='operator'){activePage='home';selectedOperator=null;renderOffers(offers);return}activePage=id;if(id!=='home'&&$(id)){$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'});return}selectedOperator=null;renderOffers(offers);window.scrollTo({top:0,behavior:'smooth'})});
-App.addListener('backButton',()=>{if(activePage!=='home'||selectedOperator){history.back();return}if(confirm('আপনি কি Mujahid Telecom অ্যাপটি বন্ধ করতে চান?'))App.exitApp()});
+window.addEventListener('popstate',e=>{const id=e.state?.mujahidPage||'home';hidePanels();if(id==='operator'){activePage='home';selectedOperator=null;renderOffers(offers);return}activePage=id;if(id!=='home'&&$(id)){$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'});return}selectedOperator=null;renderOffers(offers);window.scrollTo({top:0,behavior:'smooth'})});
+App.addListener('backButton',()=>navigateBack()).catch(e=>console.warn('Android Back listener unavailable',e));
 $('searchOffers').addEventListener('input',e=>{const q=e.target.value.toLowerCase();renderOffers(offers.filter(o=>(o.operator+' '+o.title+' '+(o.description||'')).toLowerCase().includes(q)))});document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)placeOrder(b.dataset.buy)});
-const{data:{session:existing}}=await sb.auth.getSession();session=existing;await loadAccount();await loadHomepageDesign();sb.auth.onAuthStateChange((_event,s)=>{session=s;loadAccount()});
+let liveChannel=null,lastLiveRefresh=0;
+function startLiveUpdates(){if(liveChannel)sb.removeChannel(liveChannel);liveChannel=sb.channel('mujahid-user-live')
+.on('postgres_changes',{event:'*',schema:'public',table:'offers'},()=>loadOffers())
+.on('postgres_changes',{event:'*',schema:'public',table:'homepage_design_settings'},()=>loadHomepageDesign())
+.on('postgres_changes',{event:'*',schema:'public',table:'app_banners'},()=>loadHomepageDesign())
+.on('postgres_changes',{event:'*',schema:'public',table:'payment_methods'},()=>{if(activePage==='topupPanel')loadPaymentMethods()})
+.on('postgres_changes',{event:'*',schema:'public',table:'wallets'},payload=>{if(session&&payload.new?.user_id===session.user.id)loadWalletBalance()})
+.on('postgres_changes',{event:'*',schema:'public',table:'topup_requests'},payload=>{if(session&&payload.new?.user_id===session.user.id&&activePage==='transactionsPanel')loadTransactions()})
+.on('postgres_changes',{event:'*',schema:'public',table:'pack_orders'},payload=>{if(session&&payload.new?.user_id===session.user.id&&activePage==='ordersPanel')loadOrders()})
+.subscribe()};
+async function loadWalletBalance(){if(!session)return;const{data,error}=await sb.from('wallets').select('balance').eq('user_id',session.user.id).maybeSingle();$('walletBalance').textContent=error?'লোড হয়নি':money(data?.balance)}
+setInterval(async()=>{try{await loadOffers();await loadHomepageDesign();if(session)await loadWalletBalance();if(activePage==='ordersPanel')await loadOrders();if(activePage==='transactionsPanel')await loadTransactions()}catch(e){console.warn('Background refresh failed',e)}},20000);
+const{data:{session:existing}}=await sb.auth.getSession();session=existing;await loadAccount();await loadHomepageDesign();startLiveUpdates();sb.auth.onAuthStateChange((_event,s)=>{session=s;loadAccount();startLiveUpdates()});
 
 // Show the animated brand splash once on each fresh app launch.
 (function(){const splash=document.getElementById('mujahidSplash');const finish=()=>{if(splash)splash.classList.add('hide')};setTimeout(finish,1400);window.addEventListener('load',finish,{once:true})})();
