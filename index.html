@@ -11,13 +11,13 @@
 /* Failsafe: never leave the launch overlay covering the app indefinitely */
 #mujahidSplash{animation:splashFailsafeHide .6s ease 8s forwards}
 @keyframes splashFailsafeHide{to{opacity:0;visibility:hidden;pointer-events:none}}
-#mujahidSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px;background:radial-gradient(circle at 50% 38%,#126aaf 0,#092e59 38%,#061426 78%,#030a14 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;perspective:900px}
+#mujahidSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:28px;background:radial-gradient(circle at 50% 38%,#16a34a 0,#075d30 42%,#06351e 78%,#02170b 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;perspective:900px}
 #mujahidSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
-#mujahidSplash .splash-orbit{width:132px;height:132px;display:grid;place-items:center;border-radius:36px;background:linear-gradient(145deg,#ffffff30,#ffffff08);border:1px solid #ffffff50;box-shadow:0 0 28px #35aaff70,inset 0 0 24px #ffffff18;animation:splash-rise 1.15s cubic-bezier(.2,.8,.2,1) both,splash-float 2.4s ease-in-out 1.15s infinite;transform-style:preserve-3d}
+#mujahidSplash .splash-orbit{width:132px;height:132px;display:grid;place-items:center;border-radius:36px;background:linear-gradient(145deg,#ffffff30,#ffffff08);border:1px solid #ffffff50;box-shadow:0 0 28px #37e77b70,inset 0 0 24px #ffffff18;animation:splash-rise 1.15s cubic-bezier(.2,.8,.2,1) both,splash-float 2.4s ease-in-out 1.15s infinite;transform-style:preserve-3d}
 #mujahidSplash .splash-logo{width:94px;height:94px;border-radius:25px;overflow:hidden;background:#fff;box-shadow:0 18px 35px #0008;transform:rotateY(-13deg) rotateX(9deg);}
 #mujahidSplash .splash-logo svg{width:100%;height:100%;display:block}
 #mujahidSplash h1{margin:0;font-size:27px;font-weight:900;letter-spacing:.3px;text-shadow:0 3px 15px #0008;animation:splash-text .8s .25s both}
-#mujahidSplash p{margin:0;font-size:14px;letter-spacing:.35px;color:#d9edff;text-align:center;animation:splash-text .8s .45s both}
+#mujahidSplash p{margin:0;font-size:14px;letter-spacing:.35px;color:#e0ffe9;text-align:center;animation:splash-text .8s .45s both}
 #mujahidSplash .splash-line{width:72px;height:3px;border-radius:9px;background:linear-gradient(90deg,#49d8ff,#fff,#49d8ff);box-shadow:0 0 14px #49d8ff;animation:splash-text .8s .55s both}
 @keyframes splash-rise{0%{opacity:0;transform:translateY(45px) rotateX(35deg) scale(.55)}70%{opacity:1;transform:translateY(-7px) rotateX(-7deg) scale(1.06)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
 @keyframes splash-float{0%,100%{transform:translateY(0) rotateZ(-1deg)}50%{transform:translateY(-9px) rotateZ(1deg)}}
@@ -90,13 +90,13 @@ $('logoutBtn').onclick=async()=>{await sb.auth.signOut();session=null;await load
 let activePage='home';
 function openInnerPage(id){['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(pid=>$(pid).classList.add('hidden'));$(id).classList.remove('hidden');activePage=id;history.pushState({mujahidPage:id},'','#'+id);if(id!=='topupPanel')$(id).scrollIntoView({behavior:'smooth',block:'start'})}
 function hidePanels(){['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(id=>$(id).classList.add('hidden'))}
-function navigateBack(){if(selectedOperator){selectedOperator=null;renderOffers(offers);activePage='home';history.replaceState({mujahidPage:'home'},'','#home');window.scrollTo({top:0,behavior:'smooth'});return}if(activePage!=='home'){hidePanels();activePage='home';history.replaceState({mujahidPage:'home'},'','#home');window.scrollTo({top:0,behavior:'smooth'});return}if(confirm('আপনি কি Mujahid Telecom অ্যাপটি বন্ধ করতে চান?')){try{App.exitApp()}catch(e){}}}
+function navigateBack(){const state=history.state;if(activePage!=='home'||selectedOperator||state?.mujahidPage==='operator'||state?.mujahidPage==='offers'){if(history.length>1){history.back();return}hidePanels();selectedOperator=null;activePage='home';history.replaceState({mujahidPage:'home'},'','#home');window.scrollTo({top:0,behavior:'smooth'});return}if(confirm('আপনি কি Mujahid Telecom অ্যাপটি বন্ধ করতে চান?')){App.exitApp()}}
 function closeInnerPages(){navigateBack()}
 function selectOperator(name){selectedOperator=name;renderOffers(offers);$('offerList').scrollIntoView({behavior:'smooth',block:'start'});history.pushState({mujahidPage:'operator',operator:name},'','#operator-'+name.toLowerCase())}
 document.querySelectorAll('.operator[data-operator]').forEach(btn=>btn.addEventListener('click',()=>selectOperator(btn.dataset.operator)));
 $('allOffersBtn').onclick=()=>{selectedOperator=null;renderOffers(offers);history.pushState({mujahidPage:'offers'},'','#offers');$('offerHeading').scrollIntoView({behavior:'smooth',block:'start'})};
 history.replaceState({mujahidPage:'home'},'','#home');
-window.addEventListener('popstate',e=>{const id=e.state?.mujahidPage||'home';hidePanels();if(id==='operator'){activePage='home';selectedOperator=null;renderOffers(offers);return}activePage=id;if(id!=='home'&&$(id)){$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'});return}selectedOperator=null;renderOffers(offers);window.scrollTo({top:0,behavior:'smooth'})});
+window.addEventListener('popstate',e=>{const state=e.state||{mujahidPage:'home'},id=state.mujahidPage||'home';hidePanels();if(id==='operator'){activePage='home';selectedOperator=state.operator||null;renderOffers(offers);$('offerList').scrollIntoView({behavior:'smooth',block:'start'});return}selectedOperator=null;if(id!=='home'&&id!=='offers'&&$(id)){activePage=id;$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'});return}activePage='home';renderOffers(offers);window.scrollTo({top:0,behavior:'smooth'})});
 App.addListener('backButton',()=>navigateBack()).catch(e=>console.warn('Android Back listener unavailable',e));
 $('searchOffers').addEventListener('input',e=>{const q=e.target.value.toLowerCase();renderOffers(offers.filter(o=>(o.operator+' '+o.title+' '+(o.description||'')).toLowerCase().includes(q)))});document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)placeOrder(b.dataset.buy)});
 let liveChannel=null,lastLiveRefresh=0;
@@ -110,7 +110,7 @@ function startLiveUpdates(){if(liveChannel)sb.removeChannel(liveChannel);liveCha
 .on('postgres_changes',{event:'*',schema:'public',table:'pack_orders'},payload=>{if(session&&payload.new?.user_id===session.user.id&&activePage==='ordersPanel')loadOrders()})
 .subscribe()};
 async function loadWalletBalance(){if(!session)return;const{data,error}=await sb.from('wallets').select('balance').eq('user_id',session.user.id).maybeSingle();$('walletBalance').textContent=error?'লোড হয়নি':money(data?.balance)}
-setInterval(async()=>{try{await loadOffers();await loadHomepageDesign();if(session)await loadWalletBalance();if(activePage==='ordersPanel')await loadOrders();if(activePage==='transactionsPanel')await loadTransactions()}catch(e){console.warn('Background refresh failed',e)}},20000);
+let refreshBusy=false;setInterval(async()=>{if(refreshBusy||document.visibilityState==='hidden')return;refreshBusy=true;try{await loadOffers();await loadHomepageDesign();if(session){await loadWalletBalance();if(activePage==='ordersPanel')await loadOrders();if(activePage==='transactionsPanel')await loadTransactions()}}catch(e){console.warn('Background refresh failed',e)}finally{refreshBusy=false}},5000);
 const{data:{session:existing}}=await sb.auth.getSession();session=existing;await loadAccount();await loadHomepageDesign();startLiveUpdates();sb.auth.onAuthStateChange((_event,s)=>{session=s;loadAccount();startLiveUpdates()});
 
 // Show the animated brand splash once on each fresh app launch.
