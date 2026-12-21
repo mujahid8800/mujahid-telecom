@@ -42,13 +42,22 @@ jobs:
       - name: Apply Mujahid Telecom launcher icon
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick
+          sudo apt-get install -y python3-cairosvg
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
           cp logo.svg /tmp/mujahid-icon.svg
           cp logo.svg /tmp/mujahid-foreground.svg
-          convert -background none /tmp/mujahid-foreground.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
-          convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable-nodpi/splash.png
-          convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable/splash.png
+          python3 - <<'PY'
+          import cairosvg
+          cairosvg.svg2png(url="/tmp/mujahid-foreground.svg", write_to="android/app/src/main/res/drawable/ic_launcher_foreground.png", output_width=432, output_height=432)
+          cairosvg.svg2png(url="/tmp/mujahid-icon.svg", write_to="android/app/src/main/res/drawable-nodpi/splash.png", output_width=512, output_height=512)
+          cairosvg.svg2png(url="/tmp/mujahid-icon.svg", write_to="android/app/src/main/res/drawable/splash.png", output_width=512, output_height=512)
+          for name, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              from pathlib import Path
+              folder=Path("android/app/src/main/res")/f"mipmap-{name}"
+              folder.mkdir(parents=True,exist_ok=True)
+              for suffix in ("ic_launcher.png","ic_launcher_round.png"):
+                  cairosvg.svg2png(url="/tmp/mujahid-icon.svg",write_to=str(folder/suffix),output_width=size,output_height=size)
+          PY
           cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
             <path android:fillColor="#087D3B" android:pathData="M0,0h108v108h-108z"/>
@@ -76,12 +85,6 @@ jobs:
           p.write_text(s)
           print("Launcher icon explicitly configured in AndroidManifest.xml")
           PY
-          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
-            set -- $spec
-            mkdir -p "android/app/src/main/res/mipmap-$1"
-            convert -background none /tmp/mujahid-icon.svg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher.png"
-            cp "android/app/src/main/res/mipmap-$1/ic_launcher.png" "android/app/src/main/res/mipmap-$1/ic_launcher_round.png"
-          done
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
