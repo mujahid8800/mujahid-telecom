@@ -43,6 +43,13 @@ jobs:
         run: npx cap add android
       - name: Sync Android app
         run: npx cap sync android
+      - name: Verify bundled Supabase module is packaged
+        run: |
+          test -s www/supabase.bundle.js
+          mkdir -p android/app/src/main/assets/public
+          cp www/supabase.bundle.js android/app/src/main/assets/public/supabase.bundle.js
+          test -s android/app/src/main/assets/public/supabase.bundle.js
+          ls -lh android/app/src/main/assets/public/supabase.bundle.js
       - name: Apply Mujahid Telecom launcher icon
         run: |
           sudo apt-get update
