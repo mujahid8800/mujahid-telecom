@@ -30,10 +30,13 @@ jobs:
           java-version: '21'
       - name: Install Capacitor
         run: npm install
+      - name: Install Supabase browser bundle tools
+        run: npm install @supabase/supabase-js esbuild
       - name: Prepare app web files
         run: |
           mkdir -p www/admin
           cp index.html www/index.html
+          npx esbuild node_modules/@supabase/supabase-js/dist/module/index.js --bundle --format=esm --outfile=www/supabase.bundle.js
           cp logo.svg www/logo.svg
           cp admin/*.html www/admin/
       - name: Add Android platform
