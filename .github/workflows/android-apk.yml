@@ -47,16 +47,14 @@ jobs:
             <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#27df70"/><stop offset="1" stop-color="#00652d"/></linearGradient></defs>
             <rect width="512" height="512" rx="112" fill="url(#g)"/>
             <circle cx="256" cy="256" r="218" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="9"/>
-            <path d="M105 350V190c0-20 16-36 36-36h31l84 96 84-96h31c20 0 36 16 36 36v160h-70V253l-81 91-81-91v97z" fill="#fff"/>
-            <path d="M178 122c43-43 113-43 156 0M205 151c28-28 74-28 102 0" fill="none" stroke="#ffe36a" stroke-width="17" stroke-linecap="round"/>
-            <circle cx="256" cy="104" r="12" fill="#ffe36a"/>
+            <path d="M88 365V185c0-22 18-40 40-40h42l86 102 86-102h42c22 0 40 18 40 40v180h-76V254l-92 104-92-104v111z" fill="#fff"/>
+            <path d="M354 78 288 205h58l-35 116 112-161h-65l37-82z" fill="#ffe36a" stroke="#ffe36a" stroke-linejoin="round" stroke-width="5"/>
           </svg>
           SVG
           cat > /tmp/mujahid-foreground.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 512 512">
-            <path d="M105 350V190c0-20 16-36 36-36h31l84 96 84-96h31c20 0 36 16 36 36v160h-70V253l-81 91-81-91v97z" fill="#fff"/>
-            <path d="M178 122c43-43 113-43 156 0M205 151c28-28 74-28 102 0" fill="none" stroke="#ffe36a" stroke-width="17" stroke-linecap="round"/>
-            <circle cx="256" cy="104" r="12" fill="#ffe36a"/>
+            <path d="M88 365V185c0-22 18-40 40-40h42l86 102 86-102h42c22 0 40 18 40 40v180h-76V254l-92 104-92-104v111z" fill="#fff"/>
+            <path d="M354 78 288 205h58l-35 116 112-161h-65l37-82z" fill="#ffe36a" stroke="#ffe36a" stroke-linejoin="round" stroke-width="5"/>
           </svg>
           SVG
           convert -background none /tmp/mujahid-foreground.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
