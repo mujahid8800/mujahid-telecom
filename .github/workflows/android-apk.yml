@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'logo.svg'
       - 'admin/**'
       - 'package.json'
       - 'capacitor.config.json'
@@ -32,6 +33,7 @@ jobs:
         run: |
           mkdir -p www/admin
           cp index.html www/index.html
+          cp logo.svg www/logo.svg
           cp admin/*.html www/admin/
       - name: Add Android platform
         run: npx cap add android
@@ -42,21 +44,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26
-          cat > /tmp/mujahid-icon.svg <<'SVG'
-          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#27df70"/><stop offset="1" stop-color="#00652d"/></linearGradient></defs>
-            <rect width="512" height="512" rx="112" fill="url(#g)"/>
-            <circle cx="256" cy="256" r="218" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="9"/>
-            <path d="M88 365V185c0-22 18-40 40-40h42l86 102 86-102h42c22 0 40 18 40 40v180h-76V254l-92 104-92-104v111z" fill="#fff"/>
-            <path d="M354 78 288 205h58l-35 116 112-161h-65l37-82z" fill="#ffe36a" stroke="#ffe36a" stroke-linejoin="round" stroke-width="5"/>
-          </svg>
-          SVG
-          cat > /tmp/mujahid-foreground.svg <<'SVG'
-          <svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 512 512">
-            <path d="M88 365V185c0-22 18-40 40-40h42l86 102 86-102h42c22 0 40 18 40 40v180h-76V254l-92 104-92-104v111z" fill="#fff"/>
-            <path d="M354 78 288 205h58l-35 116 112-161h-65l37-82z" fill="#ffe36a" stroke="#ffe36a" stroke-linejoin="round" stroke-width="5"/>
-          </svg>
-          SVG
+          cp logo.svg /tmp/mujahid-icon.svg
+          cp logo.svg /tmp/mujahid-foreground.svg
           convert -background none /tmp/mujahid-foreground.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
           convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable-nodpi/splash.png
           convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable/splash.png
