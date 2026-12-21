@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p www/admin
           cp index.html www/index.html
-          npx esbuild node_modules/@supabase/supabase-js/dist/module/index.js --bundle --format=esm --outfile=www/supabase.bundle.js
+          npx esbuild @supabase/supabase-js --bundle --platform=browser --format=esm --outfile=www/supabase.bundle.js
           cp logo.svg www/logo.svg
           cp admin/*.html www/admin/
       - name: Add Android platform
