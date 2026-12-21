@@ -109,9 +109,10 @@ function startLiveUpdates(){if(liveChannel)sb.removeChannel(liveChannel);liveCha
 .on('postgres_changes',{event:'*',schema:'public',table:'wallets'},payload=>{if(session&&payload.new?.user_id===session.user.id)loadWalletBalance()})
 .on('postgres_changes',{event:'*',schema:'public',table:'topup_requests'},payload=>{if(session&&payload.new?.user_id===session.user.id&&activePage==='transactionsPanel')loadTransactions()})
 .on('postgres_changes',{event:'*',schema:'public',table:'pack_orders'},payload=>{if(session&&payload.new?.user_id===session.user.id&&activePage==='ordersPanel')loadOrders()})
+.on('postgres_changes',{event:'*',schema:'public',table:'kyc_submissions'},payload=>{if(session&&payload.new?.user_id===session.user.id)loadKycStatus()})
 .subscribe()};
 async function loadWalletBalance(){if(!session)return;const{data,error}=await sb.from('wallets').select('balance').eq('user_id',session.user.id).maybeSingle();$('walletBalance').textContent=error?'লোড হয়নি':money(data?.balance)}
-let refreshBusy=false;setInterval(async()=>{if(refreshBusy||document.visibilityState==='hidden')return;refreshBusy=true;try{await loadOffers();await loadHomepageDesign();if(session){await loadWalletBalance();if(activePage==='ordersPanel')await loadOrders();if(activePage==='transactionsPanel')await loadTransactions()}}catch(e){console.warn('Background refresh failed',e)}finally{refreshBusy=false}},5000);
+let refreshBusy=false;setInterval(async()=>{if(refreshBusy||document.visibilityState==='hidden')return;refreshBusy=true;try{await loadOffers();await loadHomepageDesign();if(session){await loadWalletBalance();if(activePage==='ordersPanel')await loadOrders();if(activePage==='transactionsPanel')await loadTransactions();if(activePage==='kycPanel')await loadKycStatus()}}catch(e){console.warn('Background refresh failed',e)}finally{refreshBusy=false}},5000);
 const{data:{session:existing}}=await sb.auth.getSession();session=existing;await loadAccount();await loadHomepageDesign();startLiveUpdates();sb.auth.onAuthStateChange((_event,s)=>{session=s;loadAccount();startLiveUpdates()});
 
 // Show the animated brand splash once on each fresh app launch.
