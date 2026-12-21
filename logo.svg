@@ -1,10 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#123d78"/><stop offset="1" stop-color="#061a3e"/></linearGradient><linearGradient id="green" x2="1" y2="1"><stop stop-color="#48f078"/><stop offset="1" stop-color="#00a548"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe66b"/><stop offset="1" stop-color="#f6a900"/></linearGradient></defs>
-<circle cx="256" cy="256" r="247" fill="url(#bg)" stroke="#20c866" stroke-width="12"/>
-<g fill="none" stroke="url(#green)" stroke-width="19" stroke-linecap="round"><path d="M112 178Q72 256 112 334"/><path d="M151 207Q126 256 151 305"/><path d="M400 178Q440 256 400 334"/><path d="M361 207Q386 256 361 305"/></g>
-<g stroke="#fff" stroke-width="12" stroke-linejoin="round" fill="none"><path d="M256 132 178 353h156z"/><path d="m213 254 86 0M198 302l116 0M230 204l52 0M256 132v221M178 353l78-92 78 92"/></g>
-<circle cx="256" cy="119" r="19" fill="url(#gold)" stroke="#fff" stroke-width="7"/>
-<path d="M315 286h69l22 25v70H293v-70z" fill="#0b78c8" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><rect x="316" y="312" width="51" height="39" rx="5" fill="url(#gold)"/><path d="M333 312v39m17-39v39m-34-20h51" stroke="#9a5c00" stroke-width="4"/>
-<path d="M112 390Q256 450 400 390" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
-<text x="256" y="447" font-family="Arial,sans-serif" font-size="34" font-weight="900" text-anchor="middle" fill="#fff">MUJAHID TELECOM</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#087d3b"/>
+      <stop offset="1" stop-color="#034b2b"/>
+    </linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#52e889"/>
+      <stop offset="1" stop-color="#12b85b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="250" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="226" fill="none" stroke="#ffffff" stroke-width="18"/>
+  <g fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round">
+    <path d="M191 132 Q256 72 321 132"/>
+    <path d="M215 157 Q256 120 297 157"/>
+  </g>
+  <circle cx="256" cy="177" r="10" fill="#ffffff"/>
+  <path d="M135 371 L135 220 Q135 208 147 208 L177 208 Q188 208 194 219 L256 316 L318 219 Q324 208 335 208 L365 208 Q377 208 377 220 L377 371 L326 371 L326 285 L278 359 Q270 371 256 371 Q242 371 234 359 L186 285 L186 371 Z" fill="url(#m)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
 </svg>
