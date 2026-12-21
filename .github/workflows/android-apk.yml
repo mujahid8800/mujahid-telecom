@@ -1,4 +1,5 @@
 name: Build Mujahid Telecom Android APK
+# Rebuild launcher assets when the branded logo changes
 
 on:
   workflow_dispatch:
