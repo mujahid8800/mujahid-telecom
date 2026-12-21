@@ -52,12 +52,19 @@ jobs:
             <circle cx="256" cy="104" r="12" fill="#ffe36a"/>
           </svg>
           SVG
-          convert -background none /tmp/mujahid-icon.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
+          cat > /tmp/mujahid-foreground.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 512 512">
+            <path d="M105 350V190c0-20 16-36 36-36h31l84 96 84-96h31c20 0 36 16 36 36v160h-70V253l-81 91-81-91v97z" fill="#fff"/>
+            <path d="M178 122c43-43 113-43 156 0M205 151c28-28 74-28 102 0" fill="none" stroke="#ffe36a" stroke-width="17" stroke-linecap="round"/>
+            <circle cx="256" cy="104" r="12" fill="#ffe36a"/>
+          </svg>
+          SVG
+          convert -background none /tmp/mujahid-foreground.svg -resize 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
           convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable-nodpi/splash.png
           convert -background none /tmp/mujahid-icon.svg -resize 512x512 android/app/src/main/res/drawable/splash.png
           cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#FFFFFF" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#087D3B" android:pathData="M0,0h108v108h-108z"/>
           </vector>
           XML
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
