@@ -54,6 +54,7 @@ function updateMujahidClock(){const n=new Date();document.getElementById('digita
 </script>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import{App}from'https://cdn.jsdelivr.net/npm/@capacitor/app@7.0.2/+esm';
 const sb=createClient('https://nzclzehxbejjqjwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let session=null,offers=[],selectedOperator=null,authMode='login';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'৳ '+Number(n||0).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -93,7 +94,8 @@ function selectOperator(name){selectedOperator=name;renderOffers(offers);$('offe
 document.querySelectorAll('.operator[data-operator]').forEach(btn=>btn.addEventListener('click',()=>selectOperator(btn.dataset.operator)));
 $('allOffersBtn').onclick=()=>{selectedOperator=null;renderOffers(offers);history.pushState({mujahidPage:'offers'},'','#offers');$('offerHeading').scrollIntoView({behavior:'smooth',block:'start'})};
 history.replaceState({mujahidPage:'home'},'','#home');
-window.addEventListener('popstate',e=>{const id=e.state?.mujahidPage||'home';['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(pid=>$(pid).classList.add('hidden'));activePage=id;if(id!=='home'&&$(id)){$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'});return}selectedOperator=null;renderOffers(offers);window.scrollTo({top:0,behavior:'smooth'});if(activePage==='home'&&!e.state&&!confirm('আপনি কি Mujahid Telecom অ্যাপটি বন্ধ করতে চান?'))history.pushState({mujahidPage:'home'},'','#home')});
+window.addEventListener('popstate',e=>{const id=e.state?.mujahidPage||'home';['topupPanel','kycPanel','transactionsPanel','ordersPanel','drivePanel','offersPanel'].forEach(pid=>$(pid).classList.add('hidden'));if(id==='operator'){activePage='home';selectedOperator=null;renderOffers(offers);return}activePage=id;if(id!=='home'&&$(id)){$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'});return}selectedOperator=null;renderOffers(offers);window.scrollTo({top:0,behavior:'smooth'})});
+App.addListener('backButton',()=>{if(activePage!=='home'||selectedOperator){history.back();return}if(confirm('আপনি কি Mujahid Telecom অ্যাপটি বন্ধ করতে চান?'))App.exitApp()});
 $('searchOffers').addEventListener('input',e=>{const q=e.target.value.toLowerCase();renderOffers(offers.filter(o=>(o.operator+' '+o.title+' '+(o.description||'')).toLowerCase().includes(q)))});document.addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)placeOrder(b.dataset.buy)});
 const{data:{session:existing}}=await sb.auth.getSession();session=existing;await loadAccount();await loadHomepageDesign();sb.auth.onAuthStateChange((_event,s)=>{session=s;loadAccount()});
 
