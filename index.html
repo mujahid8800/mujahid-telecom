@@ -54,7 +54,7 @@
 function updateMujahidClock(){const n=new Date();document.getElementById('digitalClock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(n);document.getElementById('digitalDate').textContent=new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',weekday:'short',day:'numeric',month:'long',year:'numeric'}).format(n)}updateMujahidClock();setInterval(updateMujahidClock,1000);
 </script>
 <script type="module">
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import{createClient}from'./supabase.bundle.js';
 let App={addListener:async()=>({remove(){}}),exitApp:()=>{}};import('https://cdn.jsdelivr.net/npm/@capacitor/app@7.0.2/+esm').then(appModule=>{if(appModule?.App)App=appModule.App}).catch(appImportError=>console.warn('Capacitor App plugin unavailable; using browser back navigation',appImportError));
 const sb=createClient('https://nzclzehxbejjqjwivmee.supabase.co','sb_publishable_WCZIHloGlhAVznfp_E3j7g_TpJovJ9e');const $=id=>document.getElementById(id);let session=null,offers=[],selectedOperator=null,authMode='login';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
